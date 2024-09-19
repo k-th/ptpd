@@ -847,8 +847,8 @@ void handleMMDefaultDataSet(MsgManagement* incoming, MsgManagement* outgoing, Pt
 		/* GET actions */
 		/* get bit and align for slave only */
 		Octet so = ptpClock->defaultDS.slaveOnly << 1;
-		/* get bit and align by shifting right 1 since TWO_STEP_FLAG is either 0b00 or 0b10 */
-		Octet tsc = ptpClock->defaultDS.twoStepFlag >> 1;
+		/* get bit whether clock is two-step */
+		Octet tsc = ptpClock->defaultDS.twoStepFlag;
 		data->so_tsc = so | tsc;
 		data->reserved0 = 0x0;
 		data->numberPorts = ptpClock->defaultDS.numberPorts;
