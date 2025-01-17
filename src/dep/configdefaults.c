@@ -346,8 +346,13 @@ loadDefaultSettings( RunTimeOpts* rtOpts )
 	rtOpts->filterSMOpts.windowSize = 4;
 	rtOpts->filterSMOpts.windowType = WINDOW_SLIDING;
 
+#endif /* PTPD_STATISTICS */
+
 	/* How often refresh statistics (seconds) */
+	/* This is also used as the interval for logging of status updates */
 	rtOpts->statsUpdateInterval = 30;
+
+#ifdef PTPD_STATISTICS
 	/* Servo stability detection settings follow */
 	rtOpts->servoStabilityDetection = FALSE;
 	/* Stability threshold (ppb) - observed drift std dev value considered stable */

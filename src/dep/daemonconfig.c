@@ -982,9 +982,10 @@ parseConfig ( int opCode, void *opArg, dictionary* dict, RunTimeOpts *rtOpts )
 				"hybrid", 	IPMODE_HYBRID, NULL
 				);
 
-	parseResult &= configMapBoolean(opCode, opArg, dict, target, "ptpengine:unicast_negotiation",
-		PTPD_RESTART_PROTOCOL, &rtOpts->unicastNegotiation, rtOpts->unicastNegotiation,
-		"Enable unicast negotiation support using signaling messages\n");
+	if (rtOpts->selectedPreset != PTP_PRESET_MASTERSLAVE)
+		parseResult &= configMapBoolean(opCode, opArg, dict, target, "ptpengine:unicast_negotiation",
+			PTPD_RESTART_PROTOCOL, &rtOpts->unicastNegotiation, rtOpts->unicastNegotiation,
+			"Enable unicast negotiation support using signaling messages\n");
 
 	parseResult &= configMapBoolean(opCode, opArg, dict, target, "ptpengine:unicast_any_master",
 		PTPD_RESTART_NONE, &rtOpts->unicastAcceptAny, rtOpts->unicastAcceptAny,

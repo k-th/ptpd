@@ -222,7 +222,8 @@ protocol(RunTimeOpts *rtOpts, PtpClock *ptpClock)
 
 	/* run the status file update every 1 .. 1.2 seconds */
 	timerStart(&ptpClock->timers[STATUSFILE_UPDATE_TIMER],rtOpts->statusFileUpdateInterval * (1.0 + 0.2 * getRand()));
-	timerStart(&ptpClock->timers[PERIODIC_INFO_TIMER],rtOpts->statsUpdateInterval);
+	if (rtOpts->periodicUpdates)
+		timerStart(&ptpClock->timers[PERIODIC_INFO_TIMER],rtOpts->statsUpdateInterval);
 
 	DBG("Debug Initializing...\n");
 

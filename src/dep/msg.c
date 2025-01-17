@@ -146,15 +146,15 @@ static inline int
 bufGuard(int max, long base, int len, long beginning, int size)
 {
 #ifdef RUNTIME_DEBUG
-	int ok = ((beginning - base) < len) && ((beginning + size - base) < len) &&
-		((beginning - base) < max) && ((beginning + size - base) < max);
+	int ok = ((beginning - base) < len) && ((beginning + size - base) <= len) &&
+		((beginning - base) < max) && ((beginning + size - base) <= max);
 	printf("bufGuard: beginning %ld end %ld: maxlen: %d size %d (%ld %ld %d): %s\n",
 		beginning - base, beginning + size - base, len, size, base,
 		beginning, size, ok ? "OK" : "!");
 #endif
 	return(
-	    ((beginning - base) < len) && ((beginning + size - base) < len) &&
-	    ((beginning - base) < max) && ((beginning + size - base) < max)
+	    ((beginning - base) < len) && ((beginning + size - base) <= len) &&
+	    ((beginning - base) < max) && ((beginning + size - base) <= max)
 	);
 }
 

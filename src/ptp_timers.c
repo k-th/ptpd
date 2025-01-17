@@ -115,7 +115,7 @@ Boolean timerSetup(IntervalTimer *itimers)
   "LEAP_SECOND_PAUSE",
   "STATUSFILE_UPDATE",
   "PANIC_MODE",
-  "PERIODIC_INFO_TIMER",
+  "PERIODIC_INFO",
 #ifdef PTPD_STATISTICS
   "STATISTICS_UPDATE",
 #endif /* PTPD_STATISTICS */

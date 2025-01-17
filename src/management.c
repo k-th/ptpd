@@ -1489,7 +1489,7 @@ void handleMMClockAccuracy(MsgManagement* incoming, MsgManagement* outgoing, Ptp
 		ptpClock->defaultDS.clockQuality.clockAccuracy = data->clockAccuracy;
 		const char * acc = accToString(data->clockAccuracy);
 		if(acc != NULL) {
-		    setConfig(ptpClock->managementConfig, "ptpengine:clock_accuracy", acc);
+		    setConfig(ptpClock->managementConfig, "ptpengine:ptp_clock_accuracy", acc);
 		}
 		ptpClock->record_update = TRUE;
 		/* intentionally fall through to GET case */
