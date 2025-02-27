@@ -3461,7 +3461,6 @@ updateDatasets(PtpClock* ptpClock, const RunTimeOpts* rtOpts)
 				ptpClock->defaultDS.clockQuality.clockClass;
 			ptpClock->parentDS.grandmasterClockQuality.offsetScaledLogVariance =
 				ptpClock->defaultDS.clockQuality.offsetScaledLogVariance;
-			ptpClock->defaultDS.clockQuality.clockAccuracy =
 			ptpClock->parentDS.grandmasterPriority1 = ptpClock->defaultDS.priority1;
 			ptpClock->parentDS.grandmasterPriority2 = ptpClock->defaultDS.priority2;
 			ptpClock->timePropertiesDS.currentUtcOffsetValid = rtOpts->timeProperties.currentUtcOffsetValid;
