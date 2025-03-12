@@ -1960,7 +1960,6 @@ parseConfig ( int opCode, void *opArg, dictionary* dict, RunTimeOpts *rtOpts )
 	,RANGECHECK_RANGE,3600,86400);
 
 
-#ifdef HAVE_STRUCT_TIMEX_TICK
 	/* This really is clock specific - different clocks may allow different ranges */
 	parseResult &= configMapInt(opCode, opArg, dict, target, "clock:max_offset_ppm",
 		PTPD_RESTART_NONE, INTTYPE_INT, &rtOpts->servoMaxPpb, rtOpts->servoMaxPpb,
@@ -1969,7 +1968,6 @@ parseConfig ( int opCode, void *opArg, dictionary* dict, RunTimeOpts *rtOpts )
 	"	 1 us per second. Values above 512 will use the tick duration correction\n"
 	"	 to allow even faster slewing. Default maximum is 512 without using tick.", RANGECHECK_RANGE,
 	ADJ_FREQ_MAX/1000,ADJ_FREQ_MAX/500);
-#endif /* HAVE_STRUCT_TIMEX_TICK */
 
 	/*
 	 * TimeProperties DS - in future when clock driver API is implemented,
