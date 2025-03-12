@@ -423,7 +423,7 @@ PtpClock * ptpdStartup(int,char**,Integer16*,RunTimeOpts*);
 void ptpdShutdown(PtpClock * ptpClock);
 void checkSignals(RunTimeOpts * rtOpts, PtpClock * ptpClock);
 void restartSubsystems(RunTimeOpts *rtOpts, PtpClock *ptpClock);
-void applyConfig(dictionary *baseConfig, RunTimeOpts *rtOpts, PtpClock *ptpClock);
+Boolean applyConfig(dictionary *baseConfig, RunTimeOpts *rtOpts, PtpClock *ptpClock);
 
 void enable_runtime_debug(void );
 void disable_runtime_debug(void );

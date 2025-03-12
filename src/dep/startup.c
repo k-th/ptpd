@@ -137,7 +137,7 @@ do_signal_close(PtpClock * ptpClock)
 	exit(0);
 }
 
-void
+Boolean
 applyConfig(dictionary *baseConfig, RunTimeOpts *rtOpts, PtpClock *ptpClock)
 {
 
@@ -151,7 +151,7 @@ applyConfig(dictionary *baseConfig, RunTimeOpts *rtOpts, PtpClock *ptpClock)
 	/* Check the new configuration for errors, fill in the blanks from defaults */
 	if( ( rtOpts->candidateConfig = parseConfig(CFGOP_PARSE, NULL, baseConfig, &tmpOpts)) == NULL ) {
 	    WARNING("Configuration has errors, reload aborted\n");
-	    return;
+	    return FALSE;
 	}
 
 	/* Check for changes between old and new configuration */
@@ -242,6 +242,7 @@ applyConfig(dictionary *baseConfig, RunTimeOpts *rtOpts, PtpClock *ptpClock)
 	cleanup:
 
 		dictionary_del(&rtOpts->candidateConfig);
+	return TRUE;
 }
 
 

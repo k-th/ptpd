@@ -451,6 +451,20 @@ handleManagement(MsgHeader *header,
 			NO_SUCH_ID);
 		ptpClock->counters.discardedMessages++;
 	}
+
+	if(ptpClock->managementConfig != NULL) {
+		NOTICE("SET / COMMAND management message received - looking for configuration changes\n");
+		if (!applyConfig(ptpClock->managementConfig, rtOpts, ptpClock)) {
+			ERROR("handleManagement: Invalid/out-of-range value for managementTLV %d\n",
+				mgmtMsg->tlv->managementId);
+			handleErrorManagementMessage(mgmtMsg, &ptpClock->outgoingManageTmp,
+				ptpClock, mgmtMsg->tlv->managementId,
+				WRONG_VALUE);
+			ptpClock->counters.discardedMessages++;
+		}
+		dictionary_del(&ptpClock->managementConfig);
+	}
+
 	/* send management message response or acknowledge */
 	if(ptpClock->outgoingManageTmp.tlv->tlvType == TLV_MANAGEMENT) {
 		if(ptpClock->outgoingManageTmp.actionField == RESPONSE ||
@@ -469,12 +483,6 @@ handleManagement(MsgHeader *header,
 	/* cleanup outgoing managementTLV */
 	freeManagementTLV(&ptpClock->outgoingManageTmp);
 
-	}
-
-	if(ptpClock->managementConfig != NULL) {
-	    NOTICE("SET / COMMAND management message received - looking for configuration changes\n");
-	    applyConfig(ptpClock->managementConfig, rtOpts, ptpClock);
-	    dictionary_del(&ptpClock->managementConfig);
 	}
 
     	if(!tlvFound) {
@@ -1072,14 +1080,15 @@ void handleMMPriority1(MsgManagement* incoming, MsgManagement* outgoing, PtpCloc
 	outgoing->tlv->managementId = MM_PRIORITY1;
 
 	MMPriority1* data = NULL;
+	UInteger8 newPriority1;
 	switch( incoming->actionField )
 	{
 	case SET:
 		DBGV(" SET action\n");
 		data = (MMPriority1*)incoming->tlv->dataField;
 		/* SET actions */
-		ptpClock->defaultDS.priority1 = data->priority1;
-		tmpsnprintf(tmpStr, 4, "%d", data->priority1);
+		newPriority1 = data->priority1;
+		tmpsnprintf(tmpStr, 4, "%d", newPriority1);
 		setConfig(ptpClock->managementConfig, "ptpengine:priority1", tmpStr);
 		ptpClock->record_update = TRUE;
 		/* intentionally fall through to GET case */
@@ -1089,7 +1098,7 @@ void handleMMPriority1(MsgManagement* incoming, MsgManagement* outgoing, PtpCloc
 		XMALLOC(outgoing->tlv->dataField, sizeof(MMPriority1));
 		data = (MMPriority1*)outgoing->tlv->dataField;
 		/* GET actions */
-		data->priority1 = ptpClock->defaultDS.priority1;
+		data->priority1 = (incoming->actionField == GET) ? ptpClock->defaultDS.priority1 : newPriority1;
 		data->reserved = 0x0;
 		break;
 	case RESPONSE:
@@ -1116,14 +1125,15 @@ void handleMMPriority2(MsgManagement* incoming, MsgManagement* outgoing, PtpCloc
 	outgoing->tlv->managementId = MM_PRIORITY2;
 
 	MMPriority2* data = NULL;
+	UInteger8 newPriority2;
 	switch( incoming->actionField )
 	{
 	case SET:
 		DBGV(" SET action\n");
 		data = (MMPriority2*)incoming->tlv->dataField;
 		/* SET actions */
-		ptpClock->defaultDS.priority2 = data->priority2;
-		tmpsnprintf(tmpStr, 4, "%d", data->priority2);
+		newPriority2 = data->priority2;
+		tmpsnprintf(tmpStr, 4, "%d", newPriority2);
 		setConfig(ptpClock->managementConfig, "ptpengine:priority2", tmpStr);
 		ptpClock->record_update = TRUE;
 		/* intentionally fall through to GET case */
@@ -1133,7 +1143,7 @@ void handleMMPriority2(MsgManagement* incoming, MsgManagement* outgoing, PtpCloc
 		XMALLOC(outgoing->tlv->dataField, sizeof(MMPriority2));
 		data = (MMPriority2*)outgoing->tlv->dataField;
 		/* GET actions */
-		data->priority2 = ptpClock->defaultDS.priority2;
+		data->priority2 = (incoming->actionField == GET) ? ptpClock->defaultDS.priority2 : newPriority2;
 		data->reserved = 0x0;
 		break;
 	case RESPONSE:
@@ -1480,16 +1490,26 @@ void handleMMClockAccuracy(MsgManagement* incoming, MsgManagement* outgoing, Ptp
 	outgoing->tlv->managementId = MM_CLOCK_ACCURACY;
 
 	MMClockAccuracy* data = NULL;
+	Enumeration8 newAccuracy;
 	switch( incoming->actionField )
 	{
 	case SET:
 		DBGV(" SET action\n");
 		data = (MMClockAccuracy*)incoming->tlv->dataField;
 		/* SET actions */
-		ptpClock->defaultDS.clockQuality.clockAccuracy = data->clockAccuracy;
-		const char * acc = accToString(data->clockAccuracy);
+		newAccuracy = data->clockAccuracy;
+		const char * acc = accToString(newAccuracy);
 		if(acc != NULL) {
 		    setConfig(ptpClock->managementConfig, "ptpengine:ptp_clock_accuracy", acc);
+		}
+		else
+		{
+			ERROR("value 0x%02X is invalid/out-of-range for CLOCK_ACCURACY\n", newAccuracy);
+			free(outgoing->tlv);
+			handleErrorManagementMessage(incoming, outgoing,
+				ptpClock, MM_CLOCK_ACCURACY,
+				WRONG_VALUE);
+			break;
 		}
 		ptpClock->record_update = TRUE;
 		/* intentionally fall through to GET case */
@@ -1499,7 +1519,7 @@ void handleMMClockAccuracy(MsgManagement* incoming, MsgManagement* outgoing, Ptp
 		XMALLOC(outgoing->tlv->dataField, sizeof(MMClockAccuracy));
 		data = (MMClockAccuracy*)outgoing->tlv->dataField;
 		/* GET actions */
-		data->clockAccuracy = ptpClock->defaultDS.clockQuality.clockAccuracy;
+		data->clockAccuracy = (incoming->actionField == GET) ? ptpClock->defaultDS.clockQuality.clockAccuracy : newAccuracy;
 		data->reserved = 0x0;
 		break;
 	case RESPONSE:
